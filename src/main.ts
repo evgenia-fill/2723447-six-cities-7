@@ -114,7 +114,6 @@ function parseOffer(line: string, index: number): Offer {
   };
 }
 
-
 function randomInt(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
@@ -144,10 +143,10 @@ function serializeOffer(mock: MockOffer): string {
 
 function validateMockOffer(value: MockOffer): void {
   if (!value || typeof value.title !== 'string' || value.title.length < 10 || value.title.length > 100 ||
-      typeof value.description !== 'string' || value.description.length < 20 || value.description.length > 1024 ||
-      typeof value.previewImage !== 'string' || !Array.isArray(value.images) || value.images.length !== 6 ||
-      !value.host || typeof value.host.name !== 'string' || typeof value.host.email !== 'string' ||
-      typeof value.host.isPro !== 'boolean') {
+    typeof value.description !== 'string' || value.description.length < 20 || value.description.length > 1024 ||
+    typeof value.previewImage !== 'string' || !Array.isArray(value.images) || value.images.length !== 6 ||
+    !value.host || typeof value.host.name !== 'string' || typeof value.host.email !== 'string' ||
+    typeof value.host.isPro !== 'boolean') {
     throw new Error('JSON-server вернул некорректный шаблон предложения');
   }
   const values = [value.title, value.description, value.previewImage, ...value.images,
