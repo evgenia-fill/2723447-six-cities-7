@@ -14,9 +14,10 @@ import {toOfferResponse, toUserResponse} from '../../shared/libs/http/response.j
 import type {OfferServiceInterface} from './offer-service.interface.js';
 import type {FavoriteServiceInterface} from '../favorite/favorite-service.interface.js';
 import type {UserServiceInterface} from '../user/user-service.interface.js';
+import type {HydratedDocument} from 'mongoose';
 import type {OfferDocument} from './offer.model.js';
-import {CreateOfferDto} from './dto/create-offer.dto.js';
-import {UpdateOfferDto} from './dto/update-offer.dto.js';
+import type {CreateOfferDto} from './dto/create-offer.dto.js';
+import type {UpdateOfferDto} from './dto/update-offer.dto.js';
 
 @injectable()
 export class OfferController extends Controller {
