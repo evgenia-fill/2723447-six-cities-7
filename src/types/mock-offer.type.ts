@@ -1,4 +1,3 @@
-/** Заготовка одного предложения, возвращаемая JSON-server. */
 export type MockOffer = {
   id: string;
   title: string;
