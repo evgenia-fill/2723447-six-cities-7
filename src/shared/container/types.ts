@@ -12,5 +12,12 @@ export const Component = {
   OfferService: Symbol.for('OfferService'),
   CommentService: Symbol.for('CommentService'),
   FavoriteService: Symbol.for('FavoriteService'),
-  AuthService: Symbol.for('AuthService')
+  AuthService: Symbol.for('AuthService'),
+  AuthContext: Symbol.for('AuthContext'),
+  ExceptionFilter: Symbol.for('ExceptionFilter'),
+  UserController: Symbol.for('UserController'),
+  AuthController: Symbol.for('AuthController'),
+  OfferController: Symbol.for('OfferController'),
+  PremiumController: Symbol.for('PremiumController'),
+  FavoriteController: Symbol.for('FavoriteController')
 } as const;

@@ -22,6 +22,14 @@ import type {CommentServiceInterface} from '../../modules/comment/comment-servic
 import type {FavoriteServiceInterface} from '../../modules/favorite/favorite-service.interface.js';
 import type {AuthServiceInterface} from '../../modules/auth/auth-service.interface.js';
 
+import {ExceptionFilter} from '../libs/http/exception-filter.js';
+import {AuthContext} from '../libs/http/auth-context.js';
+import {UserController} from '../../modules/user/user.controller.js';
+import {AuthController} from '../../modules/auth/auth.controller.js';
+import {OfferController} from '../../modules/offer/offer.controller.js';
+import {PremiumController} from '../../modules/offer/premium.controller.js';
+import {FavoriteController} from '../../modules/favorite/favorite.controller.js';
+
 export function createContainer(): Container {
   const container = new Container({defaultScope: 'Singleton'});
   container.bind<LoggerInterface>(Component.Logger).to(LoggerService);
@@ -38,5 +46,12 @@ export function createContainer(): Container {
   container.bind<CommentServiceInterface>(Component.CommentService).to(CommentService);
   container.bind<FavoriteServiceInterface>(Component.FavoriteService).to(FavoriteService);
   container.bind<AuthServiceInterface>(Component.AuthService).to(AuthService);
+  container.bind<ExceptionFilter>(Component.ExceptionFilter).to(ExceptionFilter);
+  container.bind<AuthContext>(Component.AuthContext).to(AuthContext);
+  container.bind<UserController>(Component.UserController).to(UserController);
+  container.bind<AuthController>(Component.AuthController).to(AuthController);
+  container.bind<OfferController>(Component.OfferController).to(OfferController);
+  container.bind<PremiumController>(Component.PremiumController).to(PremiumController);
+  container.bind<FavoriteController>(Component.FavoriteController).to(FavoriteController);
   return container;
 }
