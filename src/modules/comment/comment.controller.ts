@@ -6,6 +6,7 @@ import {Component} from '../../shared/container/types.js';
 import {Controller} from '../../shared/libs/http/controller.js';
 import {AuthContext} from '../../shared/libs/http/auth-context.js';
 import {ValidateObjectIdMiddleware} from '../../shared/libs/http/validate-object-id.middleware.js';
+import {DocumentExistsMiddleware} from '../../shared/libs/http/document-exists.middleware.js';
 import {ValidateDtoMiddleware} from '../../shared/libs/http/validate-dto.middleware.js';
 import {requireUserId} from '../../shared/libs/http/request-user.js';
 import {HttpError} from '../../shared/libs/http/http-error.js';
@@ -21,21 +22,19 @@ import {CreateCommentDto} from './dto/create-comment.dto.js';
 export class CommentController extends Controller {
   constructor(
     @inject(Component.CommentService) private readonly comments: CommentServiceInterface,
-    @inject(Component.OfferService) private readonly offers: OfferServiceInterface,
+    @inject(Component.OfferService) offers: OfferServiceInterface,
     @inject(Component.UserService) private readonly users: UserServiceInterface,
     @inject(Component.AuthContext) private readonly context: AuthContext
   ) {
     super();
     const validId = new ValidateObjectIdMiddleware('offerId');
-    this.addRoute({path: '/:offerId/comments', method: 'get', handler: this.index, middlewares: [validId]});
-    this.addRoute({path: '/:offerId/comments', method: 'post', handler: this.create, middlewares: [validId, new ValidateDtoMiddleware(CreateCommentDto)]});
+    const exists = new DocumentExistsMiddleware(offers, 'offerId', 'Предложение');
+    this.addRoute({path: '/:offerId/comments', method: 'get', handler: this.index, middlewares: [validId, exists]});
+    this.addRoute({path: '/:offerId/comments', method: 'post', handler: this.create, middlewares: [validId, new ValidateDtoMiddleware(CreateCommentDto), exists]});
   }
 
   private readonly index = async (request: Request, response: Response): Promise<void> => {
     const offerId = new Types.ObjectId(request.params.offerId);
-    if (!await this.offers.findById(offerId)) {
-      throw new HttpError(StatusCodes.NOT_FOUND, 'Предложение не найдено');
-    }
     const comments = await this.comments.findByOffer(offerId);
     this.ok(response, await Promise.all(comments.map((comment) => this.toResponse(comment))));
   };
@@ -43,9 +42,6 @@ export class CommentController extends Controller {
   private readonly create = async (request: Request, response: Response): Promise<void> => {
     const authorId = await requireUserId(request, this.context);
     const offerId = new Types.ObjectId(request.params.offerId);
-    if (!await this.offers.findById(offerId)) {
-      throw new HttpError(StatusCodes.NOT_FOUND, 'Предложение не найдено');
-    }
     const author = await this.users.findById(authorId);
     if (!author) {
       throw new HttpError(StatusCodes.NOT_FOUND, 'Пользователь не найден');

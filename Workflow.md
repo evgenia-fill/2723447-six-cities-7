@@ -133,3 +133,7 @@ npm run cli -- --import ./mocks/offers.tsv mongodb://127.0.0.1:27017/six-cities
 
 Создаются две коллекции: `users` и `offers`; связь `offers.host` — ObjectId пользователя.
 Сценарий `--generate` не изменён. Не коммитьте `.env` и сгенерированные TSV.
+
+## Загрузка аватара
+
+В `.env` задаётся `UPLOAD_DIRECTORY=uploads`. Каталог не коммитится. Файлы PNG и JPEG до 5 МБ отправляются в поле `avatar` методом `POST /users/:userId/avatar`. При успехе ответ содержит публичный `avatarUrl` вида `/uploads/<имя>`. Сам файл доступен через `GET /uploads/<имя>`. Пример запроса находится в `requests/avatar.http`; вместо примерного ObjectId укажите существующего пользователя и положите `requests/avatar.png` для локального теста. Проверка существования пользователя требует MongoDB.

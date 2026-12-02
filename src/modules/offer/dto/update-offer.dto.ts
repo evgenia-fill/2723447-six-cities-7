@@ -24,7 +24,7 @@ export class UpdateOfferDto {
   public city?: CityName;
 
   @IsOptional()
-  @IsUrl({})
+  @IsUrl()
   public previewImage?: string;
 
   @IsOptional()

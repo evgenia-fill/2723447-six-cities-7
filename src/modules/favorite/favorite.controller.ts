@@ -1,12 +1,13 @@
 import {inject, injectable} from 'inversify';
-import {StatusCodes} from 'http-status-codes';
 import {Types} from 'mongoose';
 import type {Request, Response} from 'express';
+import type {HydratedDocument} from 'mongoose';
+import type {OfferDocument} from '../offer/offer.model.js';
 import {Component} from '../../shared/container/types.js';
 import {Controller} from '../../shared/libs/http/controller.js';
 import {AuthContext} from '../../shared/libs/http/auth-context.js';
-import {HttpError} from '../../shared/libs/http/http-error.js';
 import {ValidateObjectIdMiddleware} from '../../shared/libs/http/validate-object-id.middleware.js';
+import {DocumentExistsMiddleware} from '../../shared/libs/http/document-exists.middleware.js';
 import {requireUserId} from '../../shared/libs/http/request-user.js';
 import {toOfferResponse} from '../../shared/libs/http/response.js';
 import type {FavoriteServiceInterface} from './favorite-service.interface.js';
@@ -16,14 +17,15 @@ import type {OfferServiceInterface} from '../offer/offer-service.interface.js';
 export class FavoriteController extends Controller {
   constructor(
     @inject(Component.FavoriteService) private readonly favorites: FavoriteServiceInterface,
-    @inject(Component.OfferService) private readonly offers: OfferServiceInterface,
+    @inject(Component.OfferService) offers: OfferServiceInterface,
     @inject(Component.AuthContext) private readonly context: AuthContext
   ) {
     super();
     const validId = new ValidateObjectIdMiddleware('offerId');
+    const exists = new DocumentExistsMiddleware(offers, 'offerId', 'Предложение');
     this.addRoute({path: '/', method: 'get', handler: this.index});
-    this.addRoute({path: '/:offerId', method: 'put', handler: this.create, middlewares: [validId]});
-    this.addRoute({path: '/:offerId', method: 'delete', handler: this.delete, middlewares: [validId]});
+    this.addRoute({path: '/:offerId', method: 'put', handler: this.create, middlewares: [validId, exists]});
+    this.addRoute({path: '/:offerId', method: 'delete', handler: this.delete, middlewares: [validId, exists]});
   }
 
   private readonly index = async (request: Request, response: Response): Promise<void> => {
@@ -34,10 +36,7 @@ export class FavoriteController extends Controller {
   private readonly create = async (request: Request, response: Response): Promise<void> => {
     const userId = await requireUserId(request, this.context);
     const id = new Types.ObjectId(request.params.offerId);
-    const offer = await this.offers.findById(id);
-    if (!offer) {
-      throw new HttpError(StatusCodes.NOT_FOUND, 'Предложение не найдено');
-    }
+    const offer = response.locals.offerId as HydratedDocument<OfferDocument>;
     await this.favorites.add(userId, id);
     this.ok(response, toOfferResponse(offer, true));
   };

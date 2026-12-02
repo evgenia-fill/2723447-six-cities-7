@@ -21,6 +21,10 @@ export class UserService implements UserServiceInterface {
     return this.model.findOne({email}).select('+password').exec();
   }
 
+  public async updateAvatar(id: string, avatarUrl: string): Promise<HydratedDocument<UserDocument> | null> {
+    return this.model.findByIdAndUpdate(id, {$set: {avatarUrl}}, {new: true}).exec();
+  }
+
   public async create(data: CreateUserDto): Promise<HydratedDocument<UserDocument>> {
     return this.model.create(data);
   }

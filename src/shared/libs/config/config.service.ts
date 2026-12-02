@@ -13,7 +13,7 @@ export class ConfigService implements ConfigInterface {
   constructor() {
     loadEnv();
 
-    for (const key of ['PORT', 'DB_HOST', 'SALT'] as const) {
+    for (const key of ['PORT', 'DB_HOST', 'SALT', 'UPLOAD_DIRECTORY'] as const) {
       if (!process.env[key]?.trim()) {
         throw new Error(`Обязательная переменная окружения не задана: ${key}`);
       }
@@ -31,6 +31,12 @@ export class ConfigService implements ConfigInterface {
         format: 'ipaddress',
         default: null as unknown as string,
         env: 'DB_HOST'
+      },
+      UPLOAD_DIRECTORY: {
+        doc: 'Каталог для загруженных файлов',
+        format: String,
+        default: null as unknown as string,
+        env: 'UPLOAD_DIRECTORY'
       },
       SALT: {
         doc: 'Случайная соль для будущего хеширования паролей',

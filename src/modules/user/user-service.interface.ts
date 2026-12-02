@@ -6,5 +6,6 @@ export interface UserServiceInterface {
   findById(id: string | Types.ObjectId): Promise<HydratedDocument<UserDocument> | null>;
   findByEmail(email: string): Promise<HydratedDocument<UserDocument> | null>;
   findByEmailWithPassword(email: string): Promise<HydratedDocument<UserDocument> | null>;
+  updateAvatar(id: string, avatarUrl: string): Promise<HydratedDocument<UserDocument> | null>;
   create(data: CreateUserDto): Promise<HydratedDocument<UserDocument>>;
 }

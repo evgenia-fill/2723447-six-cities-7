@@ -1,4 +1,6 @@
 import express, {type Express, type Request, type Response} from 'express';
+import path from 'node:path';
+import {mkdirSync} from 'node:fs';
 import {inject, injectable} from 'inversify';
 import {StatusCodes} from 'http-status-codes';
 import type {ConfigInterface} from '../shared/libs/config/config.interface.js';
@@ -41,6 +43,9 @@ export class Application {
 
   private registerMiddleware(): void {
     this.server.use(express.json());
+    const uploads = path.resolve(this.config.get('UPLOAD_DIRECTORY'));
+    mkdirSync(uploads, {recursive: true});
+    this.server.use('/uploads', express.static(uploads));
   }
 
   private registerRoutes(): void {

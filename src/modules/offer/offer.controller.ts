@@ -9,15 +9,15 @@ import {AuthContext} from '../../shared/libs/http/auth-context.js';
 import {HttpError} from '../../shared/libs/http/http-error.js';
 import {ValidateDtoMiddleware} from '../../shared/libs/http/validate-dto.middleware.js';
 import {ValidateObjectIdMiddleware} from '../../shared/libs/http/validate-object-id.middleware.js';
+import {DocumentExistsMiddleware} from '../../shared/libs/http/document-exists.middleware.js';
 import {requestUserId, requireUserId} from '../../shared/libs/http/request-user.js';
 import {toOfferResponse, toUserResponse} from '../../shared/libs/http/response.js';
 import type {OfferServiceInterface} from './offer-service.interface.js';
 import type {FavoriteServiceInterface} from '../favorite/favorite-service.interface.js';
 import type {UserServiceInterface} from '../user/user-service.interface.js';
-import type {HydratedDocument} from 'mongoose';
 import type {OfferDocument} from './offer.model.js';
-import type {CreateOfferDto} from './dto/create-offer.dto.js';
-import type {UpdateOfferDto} from './dto/update-offer.dto.js';
+import {CreateOfferDto} from './dto/create-offer.dto.js';
+import {UpdateOfferDto} from './dto/update-offer.dto.js';
 
 @injectable()
 export class OfferController extends Controller {
@@ -29,11 +29,12 @@ export class OfferController extends Controller {
   ) {
     super();
     const validId = new ValidateObjectIdMiddleware('offerId');
+    const exists = new DocumentExistsMiddleware(offers, 'offerId', 'Предложение');
     this.addRoute({path: '/', method: 'get', handler: this.index});
     this.addRoute({path: '/', method: 'post', handler: this.create, middlewares: [new ValidateDtoMiddleware(CreateOfferDto)]});
-    this.addRoute({path: '/:offerId', method: 'get', handler: this.show, middlewares: [validId]});
-    this.addRoute({path: '/:offerId', method: 'patch', handler: this.update, middlewares: [validId, new ValidateDtoMiddleware(UpdateOfferDto)]});
-    this.addRoute({path: '/:offerId', method: 'delete', handler: this.delete, middlewares: [validId]});
+    this.addRoute({path: '/:offerId', method: 'get', handler: this.show, middlewares: [validId, exists]});
+    this.addRoute({path: '/:offerId', method: 'patch', handler: this.update, middlewares: [validId, new ValidateDtoMiddleware(UpdateOfferDto), exists]});
+    this.addRoute({path: '/:offerId', method: 'delete', handler: this.delete, middlewares: [validId, exists]});
   }
 
   private readonly index = async (request: Request, response: Response): Promise<void> => {
@@ -59,19 +60,13 @@ export class OfferController extends Controller {
 
   private readonly show = async (request: Request, response: Response): Promise<void> => {
     const id = new Types.ObjectId(request.params.offerId);
-    const offer = await this.offers.findById(id);
-    if (!offer) {
-      throw new HttpError(StatusCodes.NOT_FOUND, 'Предложение не найдено');
-    }
+    const offer = response.locals.offerId as HydratedDocument<OfferDocument>;
     const userId = await requestUserId(request, this.context);
     this.ok(response, await this.detail(offer, userId ? await this.favorites.has(userId, id) : false));
   };
 
   private readonly update = async (request: Request, response: Response): Promise<void> => {
-    const existing = await this.offers.findById(request.params.offerId);
-    if (!existing) {
-      throw new HttpError(StatusCodes.NOT_FOUND, 'Предложение не найдено');
-    }
+    const existing = response.locals.offerId as HydratedDocument<OfferDocument>;
     const userId = await requestUserId(request, this.context) ?? existing.host;
     const offer = await this.offers.update(request.params.offerId, userId, request.body as UpdateOfferDto);
     if (!offer) {
@@ -81,10 +76,7 @@ export class OfferController extends Controller {
   };
 
   private readonly delete = async (request: Request, response: Response): Promise<void> => {
-    const existing = await this.offers.findById(request.params.offerId);
-    if (!existing) {
-      throw new HttpError(StatusCodes.NOT_FOUND, 'Предложение не найдено');
-    }
+    const existing = response.locals.offerId as HydratedDocument<OfferDocument>;
     const userId = await requestUserId(request, this.context) ?? existing.host;
     const offer = await this.offers.delete(request.params.offerId, userId);
     if (!offer) {
