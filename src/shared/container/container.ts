@@ -29,6 +29,7 @@ import {AuthController} from '../../modules/auth/auth.controller.js';
 import {OfferController} from '../../modules/offer/offer.controller.js';
 import {PremiumController} from '../../modules/offer/premium.controller.js';
 import {FavoriteController} from '../../modules/favorite/favorite.controller.js';
+import {CommentController} from '../../modules/comment/comment.controller.js';
 
 export function createContainer(): Container {
   const container = new Container({defaultScope: 'Singleton'});
@@ -53,5 +54,6 @@ export function createContainer(): Container {
   container.bind<OfferController>(Component.OfferController).to(OfferController);
   container.bind<PremiumController>(Component.PremiumController).to(PremiumController);
   container.bind<FavoriteController>(Component.FavoriteController).to(FavoriteController);
+  container.bind<CommentController>(Component.CommentController).to(CommentController);
   return container;
 }

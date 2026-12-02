@@ -11,6 +11,7 @@ import {AuthController} from '../modules/auth/auth.controller.js';
 import {OfferController} from '../modules/offer/offer.controller.js';
 import {PremiumController} from '../modules/offer/premium.controller.js';
 import {FavoriteController} from '../modules/favorite/favorite.controller.js';
+import {CommentController} from '../modules/comment/comment.controller.js';
 
 @injectable()
 export class Application {
@@ -25,7 +26,8 @@ export class Application {
     @inject(Component.AuthController) private readonly auth: AuthController,
     @inject(Component.OfferController) private readonly offers: OfferController,
     @inject(Component.PremiumController) private readonly premium: PremiumController,
-    @inject(Component.FavoriteController) private readonly favorites: FavoriteController
+    @inject(Component.FavoriteController) private readonly favorites: FavoriteController,
+    @inject(Component.CommentController) private readonly comments: CommentController
   ) {}
 
   public init(): void {
@@ -44,6 +46,7 @@ export class Application {
   private registerRoutes(): void {
     this.server.use('/users', this.users.router);
     this.server.use('/auth', this.auth.router);
+    this.server.use('/offers', this.comments.router);
     this.server.use('/offers', this.offers.router);
     this.server.use('/cities', this.premium.router);
     this.server.use('/favorites', this.favorites.router);

@@ -8,7 +8,7 @@ export abstract class Controller implements ControllerInterface {
   public readonly router: Router = Router();
 
   protected addRoute(route: RouteInterface): void {
-    this.router[route.method](route.path, asyncHandler(route.handler));
+    this.router[route.method](route.path, ...(route.middlewares ?? []).map((middleware) => asyncHandler(middleware.execute)), asyncHandler(route.handler));
   }
 
   protected ok<T>(response: Response, data: T): void {

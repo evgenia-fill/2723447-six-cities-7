@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import {readFile} from 'node:fs/promises';
+import {randomBytes} from 'node:crypto';
 import {createReadStream, createWriteStream} from 'node:fs';
 import {Readable} from 'node:stream';
 import {pipeline} from 'node:stream/promises';
@@ -14,6 +15,7 @@ import {createContainer} from './shared/container/container.js';
 import {Component} from './shared/container/types.js';
 import {DatabaseService} from './shared/libs/database/database.service.js';
 import type {UserServiceInterface} from './modules/user/user-service.interface.js';
+import type {AuthServiceInterface} from './modules/auth/auth-service.interface.js';
 import type {OfferServiceInterface} from './modules/offer/offer-service.interface.js';
 import type {CityName, Convenience, HousingType, Offer} from './types/offer.type.js';
 
@@ -112,7 +114,6 @@ function parseOffer(line: string, index: number): Offer {
   };
 }
 
-
 function randomInt(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
@@ -142,10 +143,10 @@ function serializeOffer(mock: MockOffer): string {
 
 function validateMockOffer(value: MockOffer): void {
   if (!value || typeof value.title !== 'string' || value.title.length < 10 || value.title.length > 100 ||
-      typeof value.description !== 'string' || value.description.length < 20 || value.description.length > 1024 ||
-      typeof value.previewImage !== 'string' || !Array.isArray(value.images) || value.images.length !== 6 ||
-      !value.host || typeof value.host.name !== 'string' || typeof value.host.email !== 'string' ||
-      typeof value.host.isPro !== 'boolean') {
+    typeof value.description !== 'string' || value.description.length < 20 || value.description.length > 1024 ||
+    typeof value.previewImage !== 'string' || !Array.isArray(value.images) || value.images.length !== 6 ||
+    !value.host || typeof value.host.name !== 'string' || typeof value.host.email !== 'string' ||
+    typeof value.host.isPro !== 'boolean') {
     throw new Error('JSON-server вернул некорректный шаблон предложения');
   }
   const values = [value.title, value.description, value.previewImage, ...value.images,
@@ -194,6 +195,7 @@ async function importOffers(filePath: string | undefined, mongoUri?: string): Pr
   const container = createContainer();
   const database = container.get<DatabaseService>(Component.Database);
   const users = container.get<UserServiceInterface>(Component.UserService);
+  const auth = container.get<AuthServiceInterface>(Component.AuthService);
   const offers = container.get<OfferServiceInterface>(Component.OfferService);
   await database.connect(mongoUri);
   const stream = createReadStream(path.resolve(process.cwd(), filePath), {encoding: 'utf8'});
@@ -207,9 +209,23 @@ async function importOffers(filePath: string | undefined, mongoUri?: string): Pr
       const offer = parseOffer(line.replace(/^\uFEFF/, ''), count + 1);
       let host = await users.findByEmail(offer.host.email);
       if (!host) {
-        host = await users.create(offer.host);
+        host = await auth.register({...offer.host, password: randomBytes(9).toString('base64url')});
       }
-      await offers.create(offer, host._id);
+      await offers.create({
+        title: offer.title,
+        description: offer.description,
+        postDate: offer.postDate.toISOString(),
+        city: offer.city,
+        previewImage: offer.previewImage,
+        images: offer.images,
+        isPremium: offer.isPremium,
+        type: offer.type,
+        bedrooms: offer.bedrooms,
+        maxAdults: offer.maxAdults,
+        price: offer.price,
+        conveniences: offer.conveniences,
+        location: offer.location
+      }, host._id);
       count++;
       if (count % 1000 === 0) {
         console.log(chalk.cyan(`Сохранено предложений: ${count}`));
