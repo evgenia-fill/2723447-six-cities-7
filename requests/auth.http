@@ -1,0 +1,48 @@
+@baseUrl = http://localhost:4000
+@token = replace-with-token-from-login
+@offerId = replace-with-existing-offer-id
+
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{"name":"альбина","email":"albina67@example.com","password":"albina67","isPro":false}
+
+###
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{"email":"albina67@example.com","password":"albina67"}
+
+###
+GET {{baseUrl}}/auth/check
+Authorization: Bearer {{token}}
+
+###
+GET {{baseUrl}}/offers
+
+###
+GET {{baseUrl}}/offers
+Authorization: Bearer {{token}}
+
+###
+GET {{baseUrl}}/favorites
+Authorization: Bearer {{token}}
+
+###
+PUT {{baseUrl}}/favorites/{{offerId}}
+Authorization: Bearer {{token}}
+
+###
+POST {{baseUrl}}/offers/{{offerId}}/comments
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{"text":"Отличное жильё для отдыха!","rating":5}
+
+###
+POST {{baseUrl}}/auth/logout
+Authorization: Bearer {{token}}
+
+###
+GET {{baseUrl}}/auth/check
+Authorization: Bearer {{token}}
