@@ -7,6 +7,9 @@ import {Controller} from '../../shared/libs/http/controller.js';
 import {ValidateDtoMiddleware} from '../../shared/libs/http/validate-dto.middleware.js';
 import {ValidateObjectIdMiddleware} from '../../shared/libs/http/validate-object-id.middleware.js';
 import {DocumentExistsMiddleware} from '../../shared/libs/http/document-exists.middleware.js';
+import {AuthContext} from '../../shared/libs/http/auth-context.js';
+import {AuthMiddleware} from '../../shared/libs/http/auth.middleware.js';
+import {OwnerMiddleware} from '../../shared/libs/http/owner.middleware.js';
 import {UploadFileMiddleware} from '../../shared/libs/http/upload-file.middleware.js';
 import type {ConfigInterface} from '../../shared/libs/config/config.interface.js';
 import {toUserResponse} from '../../shared/libs/http/response.js';
@@ -20,12 +23,15 @@ export class UserController extends Controller {
   constructor(
     @inject(Component.AuthService) private readonly auth: AuthServiceInterface,
     @inject(Component.UserService) private readonly users: UserServiceInterface,
+    @inject(Component.AuthContext) context: AuthContext,
     @inject(Component.Config) config: ConfigInterface
   ) {
     super();
     this.addRoute({path: '/', method: 'post', handler: this.create, middlewares: [new ValidateDtoMiddleware(CreateUserDto)]});
     this.addRoute({path: '/:userId/avatar', method: 'post', handler: this.uploadAvatar, middlewares: [
       new ValidateObjectIdMiddleware('userId'),
+      new AuthMiddleware(context),
+      new OwnerMiddleware('userId'),
       new UploadFileMiddleware(config.get('UPLOAD_DIRECTORY'), 'avatar'),
       new DocumentExistsMiddleware(users, 'userId', 'Пользователь')
     ]});

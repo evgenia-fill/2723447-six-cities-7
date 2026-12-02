@@ -5,6 +5,7 @@ import {Component} from '../../shared/container/types.js';
 import {Controller} from '../../shared/libs/http/controller.js';
 import {ValidateDtoMiddleware} from '../../shared/libs/http/validate-dto.middleware.js';
 import {AuthContext} from '../../shared/libs/http/auth-context.js';
+import {AuthMiddleware} from '../../shared/libs/http/auth.middleware.js';
 import {HttpError} from '../../shared/libs/http/http-error.js';
 import {toUserResponse} from '../../shared/libs/http/response.js';
 import type {AuthServiceInterface} from './auth-service.interface.js';
@@ -18,8 +19,8 @@ export class AuthController extends Controller {
   ) {
     super();
     this.addRoute({path: '/login', method: 'post', handler: this.login, middlewares: [new ValidateDtoMiddleware(LoginDto)]});
-    this.addRoute({path: '/check', method: 'get', handler: this.check});
-    this.addRoute({path: '/logout', method: 'post', handler: this.logout});
+    this.addRoute({path: '/check', method: 'get', handler: this.check, middlewares: [new AuthMiddleware(this.context)]});
+    this.addRoute({path: '/logout', method: 'post', handler: this.logout, middlewares: [new AuthMiddleware(this.context)]});
   }
 
   private readonly login = async (request: Request, response: Response): Promise<void> => {

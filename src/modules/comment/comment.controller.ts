@@ -5,6 +5,7 @@ import {Types} from 'mongoose';
 import {Component} from '../../shared/container/types.js';
 import {Controller} from '../../shared/libs/http/controller.js';
 import {AuthContext} from '../../shared/libs/http/auth-context.js';
+import {AuthMiddleware} from '../../shared/libs/http/auth.middleware.js';
 import {ValidateObjectIdMiddleware} from '../../shared/libs/http/validate-object-id.middleware.js';
 import {DocumentExistsMiddleware} from '../../shared/libs/http/document-exists.middleware.js';
 import {ValidateDtoMiddleware} from '../../shared/libs/http/validate-dto.middleware.js';
@@ -30,7 +31,7 @@ export class CommentController extends Controller {
     const validId = new ValidateObjectIdMiddleware('offerId');
     const exists = new DocumentExistsMiddleware(offers, 'offerId', 'Предложение');
     this.addRoute({path: '/:offerId/comments', method: 'get', handler: this.index, middlewares: [validId, exists]});
-    this.addRoute({path: '/:offerId/comments', method: 'post', handler: this.create, middlewares: [validId, new ValidateDtoMiddleware(CreateCommentDto), exists]});
+    this.addRoute({path: '/:offerId/comments', method: 'post', handler: this.create, middlewares: [validId, new ValidateDtoMiddleware(CreateCommentDto), new AuthMiddleware(this.context), exists]});
   }
 
   private readonly index = async (request: Request, response: Response): Promise<void> => {

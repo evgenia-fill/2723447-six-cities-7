@@ -6,6 +6,7 @@ import type {HydratedDocument} from 'mongoose';
 import {Component} from '../../shared/container/types.js';
 import {Controller} from '../../shared/libs/http/controller.js';
 import {AuthContext} from '../../shared/libs/http/auth-context.js';
+import {AuthMiddleware} from '../../shared/libs/http/auth.middleware.js';
 import {HttpError} from '../../shared/libs/http/http-error.js';
 import {ValidateDtoMiddleware} from '../../shared/libs/http/validate-dto.middleware.js';
 import {ValidateObjectIdMiddleware} from '../../shared/libs/http/validate-object-id.middleware.js';
@@ -29,12 +30,13 @@ export class OfferController extends Controller {
   ) {
     super();
     const validId = new ValidateObjectIdMiddleware('offerId');
+    const authenticated = new AuthMiddleware(this.context);
     const exists = new DocumentExistsMiddleware(offers, 'offerId', 'Предложение');
     this.addRoute({path: '/', method: 'get', handler: this.index});
-    this.addRoute({path: '/', method: 'post', handler: this.create, middlewares: [new ValidateDtoMiddleware(CreateOfferDto)]});
+    this.addRoute({path: '/', method: 'post', handler: this.create, middlewares: [new ValidateDtoMiddleware(CreateOfferDto), authenticated]});
     this.addRoute({path: '/:offerId', method: 'get', handler: this.show, middlewares: [validId, exists]});
-    this.addRoute({path: '/:offerId', method: 'patch', handler: this.update, middlewares: [validId, new ValidateDtoMiddleware(UpdateOfferDto), exists]});
-    this.addRoute({path: '/:offerId', method: 'delete', handler: this.delete, middlewares: [validId, exists]});
+    this.addRoute({path: '/:offerId', method: 'patch', handler: this.update, middlewares: [validId, new ValidateDtoMiddleware(UpdateOfferDto), authenticated, exists]});
+    this.addRoute({path: '/:offerId', method: 'delete', handler: this.delete, middlewares: [validId, authenticated, exists]});
   }
 
   private readonly index = async (request: Request, response: Response): Promise<void> => {
@@ -66,8 +68,7 @@ export class OfferController extends Controller {
   };
 
   private readonly update = async (request: Request, response: Response): Promise<void> => {
-    const existing = response.locals.offerId as HydratedDocument<OfferDocument>;
-    const userId = await requestUserId(request, this.context) ?? existing.host;
+    const userId = await requireUserId(request, this.context);
     const offer = await this.offers.update(request.params.offerId, userId, request.body as UpdateOfferDto);
     if (!offer) {
       throw new HttpError(StatusCodes.FORBIDDEN, 'Нет доступа к чужому предложению');
@@ -76,8 +77,7 @@ export class OfferController extends Controller {
   };
 
   private readonly delete = async (request: Request, response: Response): Promise<void> => {
-    const existing = response.locals.offerId as HydratedDocument<OfferDocument>;
-    const userId = await requestUserId(request, this.context) ?? existing.host;
+    const userId = await requireUserId(request, this.context);
     const offer = await this.offers.delete(request.params.offerId, userId);
     if (!offer) {
       throw new HttpError(StatusCodes.FORBIDDEN, 'Нет доступа к чужому предложению');

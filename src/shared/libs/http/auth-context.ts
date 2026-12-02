@@ -8,9 +8,15 @@ import {HttpError} from './http-error.js';
 
 @injectable()
 export class AuthContext {
+  private readonly cachedUsers = new WeakMap<Request, Types.ObjectId>();
+
   constructor(@inject(Component.AuthService) private readonly auth: AuthServiceInterface) {}
 
   public async userId(request: Request): Promise<Types.ObjectId> {
+    const cached = this.cachedUsers.get(request);
+    if (cached) {
+      return cached;
+    }
     const [scheme, token] = (request.headers.authorization ?? '').split(' ');
     if (scheme?.toLowerCase() !== 'bearer' || !token) {
       throw new HttpError(StatusCodes.UNAUTHORIZED, 'Требуется авторизация');
@@ -19,6 +25,7 @@ export class AuthContext {
     if (!user) {
       throw new HttpError(StatusCodes.UNAUTHORIZED, 'Токен недействителен');
     }
+    this.cachedUsers.set(request, user._id);
     return user._id;
   }
 

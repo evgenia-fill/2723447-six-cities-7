@@ -1,4 +1,7 @@
+@token = replace-with-token-from-login
+
 POST http://localhost:4000/users/507f1f77bcf86cd799439011/avatar
+Authorization: Bearer {{token}}
 Content-Type: multipart/form-data; boundary=AvatarBoundary
 
 --AvatarBoundary

@@ -6,6 +6,7 @@ import type {OfferDocument} from '../offer/offer.model.js';
 import {Component} from '../../shared/container/types.js';
 import {Controller} from '../../shared/libs/http/controller.js';
 import {AuthContext} from '../../shared/libs/http/auth-context.js';
+import {AuthMiddleware} from '../../shared/libs/http/auth.middleware.js';
 import {ValidateObjectIdMiddleware} from '../../shared/libs/http/validate-object-id.middleware.js';
 import {DocumentExistsMiddleware} from '../../shared/libs/http/document-exists.middleware.js';
 import {requireUserId} from '../../shared/libs/http/request-user.js';
@@ -22,10 +23,11 @@ export class FavoriteController extends Controller {
   ) {
     super();
     const validId = new ValidateObjectIdMiddleware('offerId');
+    const authenticated = new AuthMiddleware(this.context);
     const exists = new DocumentExistsMiddleware(offers, 'offerId', 'Предложение');
-    this.addRoute({path: '/', method: 'get', handler: this.index});
-    this.addRoute({path: '/:offerId', method: 'put', handler: this.create, middlewares: [validId, exists]});
-    this.addRoute({path: '/:offerId', method: 'delete', handler: this.delete, middlewares: [validId, exists]});
+    this.addRoute({path: '/', method: 'get', handler: this.index, middlewares: [authenticated]});
+    this.addRoute({path: '/:offerId', method: 'put', handler: this.create, middlewares: [validId, authenticated, exists]});
+    this.addRoute({path: '/:offerId', method: 'delete', handler: this.delete, middlewares: [validId, authenticated, exists]});
   }
 
   private readonly index = async (request: Request, response: Response): Promise<void> => {

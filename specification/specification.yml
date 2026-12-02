@@ -56,6 +56,9 @@ paths:
       - Пользователи
       summary: Загрузить аватар пользователя
       operationId: uploadUserAvatar
+      description: Загружать аватар может только владелец профиля, определённый по токену.
+      security:
+      - bearerAuth: []
       parameters:
       - name: userId
         in: path
@@ -84,6 +87,10 @@ paths:
                 $ref: '#/components/schemas/User'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -139,8 +146,7 @@ paths:
       - Авторизация
       summary: Завершение сеанса
       operationId: logout
-      description: Применяется, только если сервер поддерживает сессии или отзыв токенов. Для полностью stateless
-        JWT без списка отзыва такой ресурс не обязателен по ТЗ.
+      description: Удаляет серверную сессию. После выхода прежний токен становится недействительным.
       security:
       - bearerAuth: []
       responses:
@@ -435,8 +441,8 @@ components:
     bearerAuth:
       type: http
       scheme: bearer
-      bearerFormat: JWT
-      description: Токен возвращается при входе и передаётся в заголовке Authorization.
+      bearerFormat: Opaque
+      description: Непрозрачный токен серверной сессии. Передаётся в Authorization, на сервере хранится только его хеш.
   parameters:
     offerId:
       name: offerId
