@@ -1,0 +1,35 @@
+@baseUrl = http://localhost:4000
+@token = replace-with-token-from-login
+@offerId = 507f1f77bcf86cd799439013
+
+GET {{baseUrl}}/offers
+
+###
+GET {{baseUrl}}/cities/Paris/premium
+
+###
+GET {{baseUrl}}/offers/{{offerId}}
+
+###
+GET {{baseUrl}}/offers/{{offerId}}/comments
+
+###
+GET {{baseUrl}}/favorites
+
+###
+GET {{baseUrl}}/favorites
+Authorization: Bearer {{token}}
+
+###
+PUT {{baseUrl}}/favorites/{{offerId}}
+Authorization: Bearer {{token}}
+
+###
+DELETE {{baseUrl}}/favorites/{{offerId}}
+Authorization: Bearer {{token}}
+
+###
+OPTIONS {{baseUrl}}/offers
+Origin: http://localhost:5173
+Access-Control-Request-Method: POST
+Access-Control-Request-Headers: content-type,authorization
