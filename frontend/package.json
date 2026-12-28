@@ -1,0 +1,11 @@
+{
+  "name": "six-cities-frontend-integration",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check app.js && node --check server.js"
+  },
+  "engines": {"node": ">=18"}
+}
